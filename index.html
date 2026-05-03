@@ -158,6 +158,190 @@
     text-align: center;
   }
   footer a { color: var(--text-secondary); }
+
+  /* === Modal === */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.65);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 16px;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+  .modal-backdrop.open {
+    display: flex;
+    animation: fadeIn 0.2s ease-out;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .modal {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    max-width: 720px;
+    width: 100%;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 20px 24px;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+  .modal-close {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    background: transparent;
+    border: none;
+    font-size: 22px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    height: 32px;
+    width: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-close:hover { background: var(--bg-secondary); }
+  .modal h2 {
+    margin: 0 0 4px;
+    font-size: 20px;
+    font-weight: 500;
+  }
+  .modal-sub {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin: 0 0 14px;
+  }
+  .tab-row {
+    display: flex;
+    gap: 4px;
+    border-bottom: 0.5px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .tab-btn {
+    background: transparent;
+    border: none;
+    padding: 8px 14px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    height: auto;
+    margin-bottom: -1px;
+  }
+  .tab-btn:hover { color: var(--text-primary); background: transparent; }
+  .tab-btn.active {
+    color: var(--text-primary);
+    border-bottom-color: #4DABF7;
+    font-weight: 500;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* === Bohr model === */
+  .bohr-stage {
+    width: 100%;
+    aspect-ratio: 1.1;
+    max-height: 460px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .bohr-stage svg { width: 100%; height: 100%; }
+  .nucleus-label {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    fill: #fff;
+  }
+  .shell-ring {
+    fill: none;
+    stroke: var(--border-strong);
+    stroke-width: 0.6;
+    stroke-dasharray: 2 2;
+  }
+  .electron {
+    fill: #4DABF7;
+    stroke: #1864AB;
+    stroke-width: 0.5;
+  }
+  .shell-label {
+    font-size: 10px;
+    fill: var(--text-tertiary);
+    font-family: var(--font-sans);
+  }
+  .anim-pause { animation-play-state: paused !important; }
+
+  /* === Orbital diagram === */
+  .orbital-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px 0;
+  }
+  .orbital-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .orbital-label {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    min-width: 36px;
+    color: var(--text-secondary);
+  }
+  .orbital-boxes {
+    display: flex;
+    gap: 3px;
+  }
+  .orbital-box {
+    width: 30px;
+    height: 26px;
+    border: 1px solid var(--border-strong);
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    background: var(--bg-card);
+    font-size: 14px;
+    font-family: serif;
+    line-height: 1;
+  }
+  .orbital-box.full { background: rgba(77, 171, 247, 0.15); }
+  .orbital-box.half { background: rgba(252, 196, 25, 0.15); }
+  .e-up { color: #1864AB; }
+  .e-down { color: #C92A2A; }
+  .orbital-count {
+    font-size: 11px;
+    color: var(--text-tertiary);
+    font-family: var(--font-mono);
+  }
+  .orbital-legend {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 0.5px solid var(--border);
+    font-size: 11px;
+    color: var(--text-secondary);
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .controls-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
   @media (max-width: 700px) {
     .container { padding: 12px 8px 24px; }
     h1 { font-size: 18px; }
@@ -199,6 +383,34 @@
     資料來源：IUPAC 標準原子量、CRC Handbook 物理常數 ·
     本頁面為教學用途，可自由分享使用
   </footer>
+</div>
+
+<!-- 原子模型彈出視窗 -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal-close" id="modalClose" aria-label="關閉">×</button>
+    <h2 id="modalTitle">—</h2>
+    <p class="modal-sub" id="modalSub">—</p>
+    <div class="tab-row">
+      <button class="tab-btn active" data-tab="bohr">波耳模型</button>
+      <button class="tab-btn" data-tab="orbital">電子組態圖</button>
+    </div>
+    <div class="tab-panel active" id="tab-bohr">
+      <div class="bohr-stage" id="bohrStage"></div>
+      <div class="controls-row">
+        <button id="animToggle">⏸ 暫停動畫</button>
+        <span id="bohrInfo">—</span>
+      </div>
+    </div>
+    <div class="tab-panel" id="tab-orbital">
+      <div class="orbital-wrap" id="orbitalWrap"></div>
+      <div class="orbital-legend">
+        <span><span class="e-up" style="font-size:14px;">↑</span> 自旋向上</span>
+        <span><span class="e-down" style="font-size:14px;">↓</span> 自旋向下</span>
+        <span>方塊代表一個軌域，可容納 2 個電子（庖立不相容原理）</span>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -340,23 +552,33 @@
   };
 
   const rampHex = {
-    red:    {l:"#FCEBEB", d:"#791F1F", t:"#501313"},
-    coral:  {l:"#FAECE7", d:"#712B13", t:"#4A1B0C"},
-    amber:  {l:"#FAEEDA", d:"#633806", t:"#412402"},
-    gray:   {l:"#F1EFE8", d:"#444441", t:"#2C2C2A"},
-    green:  {l:"#EAF3DE", d:"#27500A", t:"#173404"},
-    teal:   {l:"#E1F5EE", d:"#085041", t:"#04342C"},
-    blue:   {l:"#E6F1FB", d:"#0C447C", t:"#042C53"},
-    purple: {l:"#EEEDFE", d:"#3C3489", t:"#26215C"},
-    pink:   {l:"#FBEAF0", d:"#72243E", t:"#4B1528"}
+    red:    {l:"#FF6B6B", d:"#C92A2A", t:"#FFFFFF"},
+    coral:  {l:"#FF922B", d:"#D9480F", t:"#FFFFFF"},
+    amber:  {l:"#FCC419", d:"#E67700", t:"#3D2C00"},
+    gray:   {l:"#ADB5BD", d:"#495057", t:"#FFFFFF"},
+    green:  {l:"#94D82D", d:"#5C940D", t:"#1A2E05"},
+    teal:   {l:"#20C997", d:"#087F5B", t:"#FFFFFF"},
+    blue:   {l:"#4DABF7", d:"#1864AB", t:"#FFFFFF"},
+    purple: {l:"#9775FA", d:"#5F3DC4", t:"#FFFFFF"},
+    pink:   {l:"#F783AC", d:"#A61E4D", t:"#FFFFFF"}
   };
 
   function lerp(a,b,t){return a+(b-a)*t;}
   function hex(c){return "#"+c.map(v=>Math.round(v).toString(16).padStart(2,"0")).join("");}
   function gradient(t){
-    const a=[0x9F,0xE1,0xCB], b=[0xD3,0xD1,0xC7], c=[0xF0,0x99,0x7B];
-    if(t<0.5){const u=t*2;return hex([lerp(a[0],b[0],u),lerp(a[1],b[1],u),lerp(a[2],b[2],u)]);}
-    const u=(t-0.5)*2;return hex([lerp(b[0],c[0],u),lerp(b[1],c[1],u),lerp(b[2],c[2],u)]);
+    // 5-stop vivid ramp: blue → cyan → yellow → orange → red
+    const stops = [
+      [0x33,0x8A,0xF7],  // blue
+      [0x20,0xC9,0x97],  // teal/cyan
+      [0xFC,0xC4,0x19],  // yellow
+      [0xFF,0x92,0x2B],  // orange
+      [0xFA,0x52,0x52]   // red
+    ];
+    const n = stops.length-1;
+    const seg = Math.min(Math.floor(t*n), n-1);
+    const local = t*n - seg;
+    const a = stops[seg], b = stops[seg+1];
+    return hex([lerp(a[0],b[0],local), lerp(a[1],b[1],local), lerp(a[2],b[2],local)]);
   }
 
   const grid = document.getElementById("ptable");
@@ -407,21 +629,21 @@
     const [Z,sym,name,zh,grp,per,mass,en,state,cat] = elem;
     if(mode==="category"){
       const ramp = rampHex[cats[cat].ramp];
-      return {bg: dark?ramp.d:ramp.l, fg: dark?"#fff":ramp.t};
+      return {bg: dark?ramp.d:ramp.l, fg: ramp.t};
     }
     if(mode==="state"){
       const map = {gas:"blue", liquid:"teal", solid:"gray"};
       const ramp = rampHex[map[state]||"gray"];
-      return {bg: dark?ramp.d:ramp.l, fg: dark?"#fff":ramp.t};
+      return {bg: dark?ramp.d:ramp.l, fg: ramp.t};
     }
     if(mode==="electroneg"){
       if(en==null) return {bg:"var(--bg-secondary)", fg:"var(--text-tertiary)"};
       const t = (en-enMin)/(enMax-enMin);
-      return {bg: gradient(1-t), fg:"#2C2C2A"};
+      return {bg: gradient(1-t), fg:"#1A1A18"};
     }
     if(mode==="mass"){
       const t = (mass-mMin)/(mMax-mMin);
-      return {bg: gradient(t), fg:"#2C2C2A"};
+      return {bg: gradient(t), fg:"#1A1A18"};
     }
   }
 
@@ -465,7 +687,7 @@
         const ramp = rampHex[v.ramp];
         const item = document.createElement("span");
         item.style.cssText = "display:inline-flex;align-items:center;gap:5px;";
-        item.innerHTML = `<span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${dark?ramp.d:ramp.l};border:0.5px solid ${ramp.d};"></span>${v.name}`;
+        item.innerHTML = `<span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${dark?ramp.d:ramp.l};border:0.5px solid rgba(0,0,0,0.2);"></span>${v.name}`;
         legendEl.appendChild(item);
       });
     } else if(mode==="state"){
@@ -474,21 +696,21 @@
         const r = rampHex[ramp];
         const item = document.createElement("span");
         item.style.cssText = "display:inline-flex;align-items:center;gap:5px;";
-        item.innerHTML = `<span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${dark?r.d:r.l};border:0.5px solid ${r.d};"></span>${label} (25°C)`;
+        item.innerHTML = `<span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${dark?r.d:r.l};border:0.5px solid rgba(0,0,0,0.2);"></span>${label} (25°C)`;
         legendEl.appendChild(item);
       });
     } else if(mode==="electroneg"){
       legendEl.innerHTML = `<span>電負度 Electronegativity (Pauling)</span>
         <span style="display:inline-flex;align-items:center;gap:6px;">
           <span>低 ${enMin.toFixed(2)}</span>
-          <span style="display:inline-block;width:80px;height:10px;border-radius:2px;background:linear-gradient(to right, #9FE1CB, #D3D1C7, #F0997B);border:0.5px solid #888780;"></span>
+          <span style="display:inline-block;width:80px;height:10px;border-radius:2px;background:linear-gradient(to right, #FA5252, #FF922B, #FCC419, #20C997, #338AF7);border:0.5px solid #888780;"></span>
           <span>高 ${enMax.toFixed(2)}</span>
         </span>`;
     } else if(mode==="mass"){
       legendEl.innerHTML = `<span>原子量 Atomic mass (u)</span>
         <span style="display:inline-flex;align-items:center;gap:6px;">
           <span>輕 ${mMin.toFixed(0)}</span>
-          <span style="display:inline-block;width:80px;height:10px;border-radius:2px;background:linear-gradient(to right, #9FE1CB, #D3D1C7, #F0997B);border:0.5px solid #888780;"></span>
+          <span style="display:inline-block;width:80px;height:10px;border-radius:2px;background:linear-gradient(to right, #338AF7, #20C997, #FCC419, #FF922B, #FA5252);border:0.5px solid #888780;"></span>
           <span>重 ${mMax.toFixed(0)}</span>
         </span>`;
     }
@@ -505,7 +727,7 @@
     const groupText = grp>8 ? "—" : grp;
     detail.innerHTML = `
       <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;">
-        <div style="background:${dark?ramp.d:ramp.l};color:${dark?"#fff":ramp.t};border-radius:var(--radius-md);padding:10px 14px;min-width:90px;text-align:center;flex-shrink:0;">
+        <div style="background:${dark?ramp.d:ramp.l};color:${ramp.t};border-radius:var(--radius-md);padding:10px 14px;min-width:90px;text-align:center;flex-shrink:0;">
           <div style="font-size:11px;opacity:0.8;">${Z}</div>
           <div style="font-size:28px;font-weight:500;line-height:1;">${sym}</div>
           <div style="font-size:11px;margin-top:2px;">${zh}</div>
@@ -524,6 +746,11 @@
           <div style="margin-top:10px;padding-top:10px;border-top:0.5px solid var(--border);font-size:12px;">
             <span style="color:var(--text-secondary);">電子組態</span>
             <span style="font-family:var(--font-mono);margin-left:6px;">${cfg}</span>
+          </div>
+          <div style="margin-top:12px;">
+            <button onclick="window.__openAtomModel(${Z})" style="font-size:13px;padding:8px 14px;background:#4DABF7;color:#fff;border-color:#1864AB;font-weight:500;">
+              🔬 查看原子模型
+            </button>
           </div>
         </div>
       </div>
@@ -548,6 +775,252 @@
   if(window.matchMedia){
     window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyColors);
   }
+
+  // ============================================================
+  // 原子模型 Modal 邏輯
+  // ============================================================
+
+  // 由電子組態字串解析出每個 nl 軌域的電子數
+  // 範例：[Ar]3d¹⁰4s¹ → {1s:2, 2s:2, 2p:6, 3s:2, 3p:6, 3d:10, 4s:1}
+  const NOBLE_CONFIG = {
+    "He": {"1s":2},
+    "Ne": {"1s":2,"2s":2,"2p":6},
+    "Ar": {"1s":2,"2s":2,"2p":6,"3s":2,"3p":6},
+    "Kr": {"1s":2,"2s":2,"2p":6,"3s":2,"3p":6,"3d":10,"4s":2,"4p":6},
+    "Xe": {"1s":2,"2s":2,"2p":6,"3s":2,"3p":6,"3d":10,"4s":2,"4p":6,"4d":10,"5s":2,"5p":6},
+    "Rn": {"1s":2,"2s":2,"2p":6,"3s":2,"3p":6,"3d":10,"4s":2,"4p":6,"4d":10,"4f":14,"5s":2,"5p":6,"5d":10,"6s":2,"6p":6}
+  };
+  const SUPER = {"⁰":0,"¹":1,"²":2,"³":3,"⁴":4,"⁵":5,"⁶":6,"⁷":7,"⁸":8,"⁹":9};
+  function parseSuper(s){
+    let n = 0;
+    for(const c of s){ n = n*10 + (SUPER[c]||0); }
+    return n||1;
+  }
+  function parseConfig(cfg){
+    const orbitals = {};
+    let rest = cfg;
+    const m = rest.match(/^\[([A-Z][a-z]?)\]/);
+    if(m){
+      Object.assign(orbitals, NOBLE_CONFIG[m[1]] || {});
+      rest = rest.slice(m[0].length);
+    }
+    const re = /(\d)([spdf])([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g;
+    let mm;
+    while((mm = re.exec(rest)) !== null){
+      const key = mm[1]+mm[2];
+      orbitals[key] = (orbitals[key]||0) + parseSuper(mm[3]);
+    }
+    return orbitals;
+  }
+
+  // 由軌域分布計算每個主殼層 (n=1,2,3...) 的電子數
+  function shellsFromOrbitals(orb){
+    const shells = {};
+    for(const k in orb){
+      const n = parseInt(k[0]);
+      shells[n] = (shells[n]||0) + orb[k];
+    }
+    return shells;
+  }
+
+  // ============================================================
+  // 波耳模型 SVG 繪製
+  // ============================================================
+  function drawBohr(elem){
+    const [Z, sym, name, zh, grp, per, mass, en, state, cat, cfg] = elem;
+    const orb = parseConfig(cfg);
+    const shells = shellsFromOrbitals(orb);
+    const shellNumbers = Object.keys(shells).map(Number).sort((a,b)=>a-b);
+    const maxN = shellNumbers.length ? shellNumbers[shellNumbers.length-1] : 1;
+
+    // 估算中子數 = round(質量) - Z
+    const neutrons = Math.max(0, Math.round(mass) - Z);
+
+    const ramp = rampHex[cats[cat].ramp];
+    const dark = isDarkMode();
+
+    const size = 460;
+    const cx = size/2, cy = size/2;
+    const nucleusR = 22;
+    // 殼層半徑：由內到外平均分布
+    const innerR = nucleusR + 18;
+    const outerR = size/2 - 16;
+    const shellGap = (outerR - innerR) / Math.max(1, maxN);
+
+    let svg = `<svg viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg">`;
+
+    // 殼層軌道圓
+    for(let i=0; i<shellNumbers.length; i++){
+      const n = shellNumbers[i];
+      const r = innerR + shellGap*(i+1);
+      svg += `<circle class="shell-ring" cx="${cx}" cy="${cy}" r="${r.toFixed(2)}"/>`;
+      svg += `<text class="shell-label" x="${cx + r + 4}" y="${cy - 2}">n=${n}</text>`;
+    }
+
+    // 核心
+    svg += `<circle cx="${cx}" cy="${cy}" r="${nucleusR}" fill="${dark?ramp.d:ramp.l}" stroke="${dark?ramp.l:ramp.d}" stroke-width="1.5"/>`;
+    svg += `<text class="nucleus-label" x="${cx}" y="${cy-2}" text-anchor="middle" font-size="11" fill="${ramp.t}">${sym}</text>`;
+    svg += `<text class="nucleus-label" x="${cx}" y="${cy+10}" text-anchor="middle" font-size="8" fill="${ramp.t}">p⁺${Z} n${neutrons}</text>`;
+
+    // 電子（每殼層用 <g> 包起來，加 CSS 動畫繞核轉動）
+    // 動畫採用 SVG 內聯 animateTransform，每殼層轉速不同（n 越大越慢）
+    for(let i=0; i<shellNumbers.length; i++){
+      const n = shellNumbers[i];
+      const eCount = shells[n];
+      const r = innerR + shellGap*(i+1);
+      const dur = 8 + i*4; // 8s, 12s, 16s...
+      const direction = i%2===0 ? "0 360" : "360 0"; // 鄰層反向，視覺更活潑
+
+      svg += `<g class="shell-group" data-shell="${n}">`;
+      svg += `<animateTransform attributeName="transform" attributeType="XML" type="rotate" from="${direction.split(' ')[0]} ${cx} ${cy}" to="${direction.split(' ')[1]} ${cx} ${cy}" dur="${dur}s" repeatCount="indefinite"/>`;
+      // 電子均勻分布在圓上
+      for(let k=0; k<eCount; k++){
+        const angle = (2*Math.PI*k)/eCount - Math.PI/2;
+        const ex = cx + r*Math.cos(angle);
+        const ey = cy + r*Math.sin(angle);
+        svg += `<circle class="electron" cx="${ex.toFixed(2)}" cy="${ey.toFixed(2)}" r="4.5"/>`;
+      }
+      svg += `</g>`;
+    }
+
+    svg += `</svg>`;
+    return {svg, shells, shellNumbers, neutrons};
+  }
+
+  // ============================================================
+  // 電子組態圖（軌域方塊）繪製
+  // ============================================================
+  // s: 1 box (2 e-), p: 3 boxes (6 e-), d: 5 boxes (10 e-), f: 7 boxes (14 e-)
+  const SUBSHELL_BOXES = {s:1, p:3, d:5, f:7};
+
+  function drawOrbitalDiagram(elem){
+    const [Z, sym, name, zh, grp, per, mass, en, state, cat, cfg] = elem;
+    const orb = parseConfig(cfg);
+
+    // 依能階順序排序 (1s, 2s, 2p, 3s, 3p, 4s, 3d, 4p, 5s, 4d, 5p, 6s, 4f, 5d, 6p, 7s, 5f, 6d, 7p)
+    const ENERGY_ORDER = ["1s","2s","2p","3s","3p","4s","3d","4p","5s","4d","5p","6s","4f","5d","6p","7s","5f","6d","7p"];
+    const items = ENERGY_ORDER.filter(k => orb[k]);
+
+    let html = "";
+    items.forEach(key => {
+      const n = key[0], l = key[1];
+      const boxes = SUBSHELL_BOXES[l];
+      const electrons = orb[key];
+      const maxE = boxes*2;
+
+      // 依洪德定則填充：先每格各填一個 ↑，再填 ↓
+      const arrows = [];
+      for(let i=0;i<boxes;i++) arrows.push([]);
+      let remaining = electrons;
+      // 第一輪：每格填 ↑
+      for(let i=0;i<boxes && remaining>0;i++){ arrows[i].push("up"); remaining--; }
+      // 第二輪：每格填 ↓
+      for(let i=0;i<boxes && remaining>0;i++){ arrows[i].push("down"); remaining--; }
+
+      let boxesHtml = "";
+      arrows.forEach(arr => {
+        const cls = arr.length===2 ? "full" : (arr.length===1 ? "half" : "");
+        let inner = "";
+        if(arr.includes("up")) inner += `<span class="e-up">↑</span>`;
+        if(arr.includes("down")) inner += `<span class="e-down">↓</span>`;
+        boxesHtml += `<div class="orbital-box ${cls}">${inner}</div>`;
+      });
+
+      html += `
+        <div class="orbital-row">
+          <div class="orbital-label">${key}</div>
+          <div class="orbital-boxes">${boxesHtml}</div>
+          <div class="orbital-count">${electrons}/${maxE} e⁻</div>
+        </div>
+      `;
+    });
+
+    return html;
+  }
+
+  // ============================================================
+  // Modal 控制
+  // ============================================================
+  const modalBackdrop = document.getElementById("modalBackdrop");
+  const modalClose = document.getElementById("modalClose");
+  const modalTitle = document.getElementById("modalTitle");
+  const modalSub = document.getElementById("modalSub");
+  const bohrStage = document.getElementById("bohrStage");
+  const bohrInfo = document.getElementById("bohrInfo");
+  const orbitalWrap = document.getElementById("orbitalWrap");
+  const animToggle = document.getElementById("animToggle");
+
+  let currentElem = null;
+  let animationPaused = false;
+
+  window.__openAtomModel = function(Z){
+    const elem = E.find(e => e[0]===Z);
+    if(!elem) return;
+    currentElem = elem;
+    const [z, sym, name, zh] = elem;
+    modalTitle.textContent = `${sym} · ${zh} · ${name}`;
+    modalSub.textContent = `原子序 Z = ${z} · 點擊上方分頁切換模型`;
+
+    // 繪製波耳模型
+    const bohr = drawBohr(elem);
+    bohrStage.innerHTML = bohr.svg;
+    const shellSummary = bohr.shellNumbers.map(n => `n=${n}: ${bohr.shells[n]}e⁻`).join(" · ");
+    bohrInfo.textContent = `${shellSummary} (中子估值: ${bohr.neutrons})`;
+
+    // 繪製軌域圖
+    orbitalWrap.innerHTML = drawOrbitalDiagram(elem);
+
+    // 重置分頁與動畫狀態
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab==="bohr"));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id==="tab-bohr"));
+    animationPaused = false;
+    animToggle.textContent = "⏸ 暫停動畫";
+
+    modalBackdrop.classList.add("open");
+    document.body.style.overflow = "hidden";
+  };
+
+  function closeModal(){
+    modalBackdrop.classList.remove("open");
+    document.body.style.overflow = "";
+    bohrStage.innerHTML = ""; // 停止 SVG 動畫，避免背景持續耗 CPU
+  }
+
+  modalClose.addEventListener("click", closeModal);
+  modalBackdrop.addEventListener("click", e => {
+    if(e.target === modalBackdrop) closeModal();
+  });
+  document.addEventListener("keydown", e => {
+    if(e.key === "Escape" && modalBackdrop.classList.contains("open")) closeModal();
+  });
+
+  // 分頁切換
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const tab = btn.dataset.tab;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b===btn));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id==="tab-"+tab));
+    });
+  });
+
+  // 動畫播放/暫停
+  animToggle.addEventListener("click", () => {
+    animationPaused = !animationPaused;
+    const svg = bohrStage.querySelector("svg");
+    if(!svg) return;
+    const anims = svg.querySelectorAll("animateTransform");
+    anims.forEach(a => {
+      if(animationPaused) a.beginElement && a.endElement && a.endElement();
+      // SVG 動畫的 pause/resume 需要 svg.pauseAnimations()
+    });
+    if(animationPaused){
+      svg.pauseAnimations && svg.pauseAnimations();
+      animToggle.textContent = "▶ 播放動畫";
+    } else {
+      svg.unpauseAnimations && svg.unpauseAnimations();
+      animToggle.textContent = "⏸ 暫停動畫";
+    }
+  });
 })();
 </script>
 </body>
