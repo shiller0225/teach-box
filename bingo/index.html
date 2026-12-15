@@ -65,6 +65,7 @@ main{flex:1;display:flex;align-items:center;justify-content:center;gap:3.5vw;min
 .panel p{margin:4px 0 12px;color:var(--soft);font-size:16px;line-height:1.6}
 textarea{width:100%;height:30vh;font:500 22px/1.7 var(--font);padding:14px 16px;border-radius:16px;border:2px solid #d5e2ee;background:#f8fbfe;color:var(--ink);resize:vertical}
 textarea:focus{outline:none;border-color:#3f8fd6}
+.memo{color:#2e7d55!important;font-weight:700}
 #chk{min-height:28px;margin:10px 0 4px;font-size:16px;line-height:1.6}
 #chk .bad{color:#c0392b;font-weight:700}
 #chk .ok{color:#2e8b57;font-weight:700}
@@ -99,15 +100,16 @@ textarea:focus{outline:none;border-color:#3f8fd6}
   <div class="panel">
     <h2 id="dT">設定抽籤元素</h2>
     <p>輸入元素中文名稱（也接受簡體字或元素符號，如 Sn、Pb，會自動轉成中文），可用頓號、逗號、空格或換行分隔，也可以直接連著打（例如：氫氦鋰鈹）。至少 25 個才能抽滿 25 格，重複的名稱會自動去除。</p>
+    <p id="memo" class="memo"></p>
     <textarea id="ta" placeholder="氫、氦、鋰、鈹、硼……"></textarea>
     <div id="chk"></div>
     <div class="row">
-      <button class="tb" id="bS20">填入 1～20 號</button>
       <button class="tb" id="bS30">填入 1～30 號</button>
       <button class="tb" id="bClr">清空</button>
+      <button class="tb" id="bCopy">複製清單</button>
       <span class="grow"></span>
       <button class="tb" id="bCancel">取消</button>
-      <button class="tb pri" id="bSave">儲存並重新開始</button>
+      <button class="tb pri" id="bSave">儲存</button>
     </div>
   </div>
 </div>
@@ -119,8 +121,21 @@ const SLOTS=25,KEY="ptbingo-v1";
 const $=id=>document.getElementById(id);
 const hue=i=>Math.round(i*330/(SLOTS-1));
 let st={pool:[],drawn:[]};
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.pool)&&Array.isArray(s.drawn))st=s}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const DKEY="ptbingo-draft",CK="ptbingo_list";
+const okSt=s=>s&&Array.isArray(s.pool)&&Array.isArray(s.drawn);
+function getCookie(){try{const m=document.cookie.match(/(?:^|; )ptbingo_list=([^;]*)/);return m?JSON.parse(decodeURIComponent(m[1])):null}catch(e){return null}}
+function idb(mode,fn){return new Promise(res=>{try{const r=indexedDB.open("ptbingo",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>{try{const tx=r.result.transaction("kv",mode);const q=fn(tx.objectStore("kv"));tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>res(null)}catch(e){res(null)}};r.onerror=()=>res(null)}catch(e){res(null)}})}
+let fromLS=false;
+try{const s=JSON.parse(localStorage.getItem(KEY));if(okSt(s)){st=s;fromLS=true}}catch(e){}
+if(!st.pool.length){const c=getCookie();if(c&&Array.isArray(c.pool))st={pool:c.pool,drawn:[],at:c.at}}
+const save=()=>{
+  try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
+  try{document.cookie=CK+"="+encodeURIComponent(JSON.stringify({pool:st.pool,at:st.at}))+";max-age=63072000;path=/;SameSite=Lax"}catch(e){}
+  idb("readwrite",o=>o.put(JSON.parse(JSON.stringify(st)),KEY));
+};
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+const getDraft=()=>{try{return localStorage.getItem(DKEY)||""}catch(e){return ""}};
+const setDraft=v=>{try{v?localStorage.setItem(DKEY,v):localStorage.removeItem(DKEY)}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const total=()=>Math.min(SLOTS,st.pool.length);
 let busy=false,resetArm=0;
@@ -225,25 +240,34 @@ function check(){
   if(bad.length)h+=`<br><span class="bad">找不到這些元素名稱，請確認是否打錯字：${bad.map(b=>esc(b)+"（"+code(b)+"）").join("、")}</span>`;
   $("chk").innerHTML=h;
 }
-function openDlg(){$("ta").value=st.pool.join("、");check();$("dlg").classList.add("open")}
+function openDlg(){
+  const d=getDraft();
+  $("ta").value=d||st.pool.join("、");
+  let m=st.pool.length?`已記住上次儲存的 ${st.pool.length} 個元素${st.at?"（"+st.at+"）":""}，直接修改後按「儲存」即可。`:"尚無儲存紀錄。";
+  if(d)m+="（顯示的是上次尚未儲存的編輯）";
+  $("memo").textContent=m;
+  check();$("dlg").classList.add("open")
+}
 function closeDlg(){$("dlg").classList.remove("open")}
+function stamp(){const d=new Date(),z=n=>String(n).padStart(2,"0");return `${d.getMonth()+1}/${d.getDate()} ${z(d.getHours())}:${z(d.getMinutes())} 儲存`}
 
 $("draw").addEventListener("click",draw);
 $("bUndo").addEventListener("click",undo);
 $("bReset").addEventListener("click",reset);
 $("bSet").addEventListener("click",openDlg);
-$("bCancel").addEventListener("click",closeDlg);
-$("ta").addEventListener("input",check);
-$("bS20").addEventListener("click",()=>{$("ta").value=ALL.slice(0,20).join("、");check()});
+$("bCancel").addEventListener("click",()=>{setDraft("");closeDlg()});
+$("ta").addEventListener("input",()=>{check();setDraft($("ta").value)});
 $("bS30").addEventListener("click",()=>{$("ta").value=ALL.slice(0,30).join("、");check()});
 $("bClr").addEventListener("click",()=>{$("ta").value="";check();$("ta").focus()});
-$("bSave").addEventListener("click",()=>{st={pool:parse($("ta").value),drawn:[]};save();closeDlg();render();showCard(-1)});
+$("bCopy").addEventListener("click",ev=>{const b=ev.currentTarget;try{navigator.clipboard.writeText(parse($("ta").value).join("、")).then(()=>{b.textContent="已複製";setTimeout(()=>b.textContent="複製清單",1500)},()=>{})}catch(e){}});
+$("bSave").addEventListener("click",()=>{st={pool:parse($("ta").value),drawn:[],at:stamp()};save();setDraft("");closeDlg();render();showCard(-1)});
 $("board").addEventListener("click",ev=>{const s=ev.target.closest(".slot.on");if(s&&!busy)showCard(+s.dataset.i,true)});
 document.addEventListener("keydown",ev=>{if($("dlg").classList.contains("open"))return;if(ev.code==="Space"||ev.key==="Enter"){ev.preventDefault();draw()}if(ev.key==="Backspace")undo()});
 
 render();
 if(st.drawn.length)showCard(st.drawn.length-1,false);
 if(!st.pool.length)openDlg();
+idb("readonly",o=>o.get(KEY)).then(s=>{if(okSt(s)&&s.pool.length&&!fromLS){st=s;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}closeDlg();render();if(st.drawn.length)showCard(st.drawn.length-1,false)}else if(st.pool.length)save()});
 }
 </script>
 </body>
