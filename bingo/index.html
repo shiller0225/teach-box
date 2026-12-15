@@ -6,11 +6,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="元素BINGO">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" type="image/png" href="icon-192.png">
-<meta name="theme-color" content="#eef4fb">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>元素週期表 BINGO 大賽</title>
 <meta name="claude:search" content="元素週期表賓果遊戲的課堂抽籤工具。老師輸入元素中文名稱，每按一次隨機抽出一個不重複的元素，抽到的元素會浮上畫面並依序放進 25 格彩虹色玻璃方塊。背景是淡化的元素週期表，適合 iPad 橫向使用。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -103,7 +98,7 @@ textarea:focus{outline:none;border-color:#3f8fd6}
 <div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dT">
   <div class="panel">
     <h2 id="dT">設定抽籤元素</h2>
-    <p>輸入元素中文名稱，可用頓號、逗號、空格或換行分隔，也可以直接連著打（例如：氫氦鋰鈹）。至少 25 個才能抽滿 25 格，重複的名稱會自動去除。</p>
+    <p>輸入元素中文名稱（也接受簡體字或元素符號，如 Sn、Pb，會自動轉成中文），可用頓號、逗號、空格或換行分隔，也可以直接連著打（例如：氫氦鋰鈹）。至少 25 個才能抽滿 25 格，重複的名稱會自動去除。</p>
     <textarea id="ta" placeholder="氫、氦、鋰、鈹、硼……"></textarea>
     <div id="chk"></div>
     <div class="row">
@@ -130,15 +125,35 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const total=()=>Math.min(SLOTS,st.pool.length);
 let busy=false,resetArm=0;
 
+const SIMP=Array.from("氢氦锂铍硼碳氮氧氟氖钠镁铝硅磷硫氯氩钾钙钪钛钒铬锰铁钴镍铜锌镓锗砷硒溴氪铷锶钇锆铌钼锝钌铑钯银镉铟锡锑碲碘氙铯钡镧铈镨钕钷钐铕钆铽镝钬铒铥镱镥铪钽钨铼锇铱铂金汞铊铅铋钋砹氡钫镭锕钍镤铀镎钚镅锔锫锎锿镄钔锘铹");
+const SYM="H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og".split(" ");
+const ALIAS=new Map();
+SIMP.forEach((c,i)=>{if(c!==ALL[i])ALIAS.set(c,ALL[i])});
+SYM.forEach((s,i)=>ALIAS.set(s.toLowerCase(),ALL[i]));
+Object.entries({"鍚":"錫","鈆":"鉛","炭":"碳","納":"鈉","鉄":"鐵","銕":"鐵","燐":"磷"}).forEach(([a,b])=>{if(a!==b)ALIAS.set(a,b)});
+let fixes=[];
+function clean(t){return t.normalize("NFC").replace(/[\u200B-\u200D\u2060\uFEFF\uFE00-\uFE0F]|\uDB40[\uDD00-\uDDEF]/g,"")}
+function fix(t){
+  if(KNOWN.has(t))return t;
+  const a=ALIAS.get(t)||ALIAS.get(t.toLowerCase());
+  if(a){fixes.push(t+"→"+a);return a}
+  return t;
+}
 function parse(txt){
-  const out=[];
-  for(const t of txt.split(/[\s,，、;；。.\/|]+/)){
-    if(!t)continue;
-    const ch=Array.from(t);
-    if(ch.length>1&&ch.every(c=>KNOWN.has(c)))out.push(...ch);else out.push(t);
+  const out=[];fixes=[];
+  for(const raw of clean(txt).split(/[^\p{L}\p{N}]+/u)){
+    if(!raw)continue;
+    const t=fix(raw);
+    if(KNOWN.has(t)){out.push(t);continue}
+    const ch=/^[A-Za-z]+$/.test(t)?[]:Array.from(t).map(fix);
+    if(ch.length>1&&ch.every(c=>KNOWN.has(c))){out.push(...ch);continue}
+    const sy=t.match(/[A-Z][a-z]?/g);
+    if(sy&&sy.join("")===t&&sy.every(s=>ALIAS.has(s.toLowerCase()))){out.push(...sy.map(fix));continue}
+    out.push(t);
   }
   return [...new Set(out)];
 }
+const code=s=>Array.from(s).map(c=>"U+"+c.codePointAt(0).toString(16).toUpperCase()).join(" ");
 function rnd(n){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}
 
 function render(pop){
@@ -206,7 +221,8 @@ function check(){
   const bad=list.filter(e=>!KNOWN.has(e));
   let h=`共 <span class="${list.length>=SLOTS?"ok":"bad"}">${list.length}</span> 個元素`;
   if(list.length<SLOTS)h+=`（少於 ${SLOTS} 個，只能抽 ${list.length} 格）`;
-  if(bad.length)h+=`<br><span class="bad">找不到這些元素名稱，請確認是否打錯字：${bad.map(esc).join("、")}</span>`;
+  if(fixes.length)h+=`<br><span class="ok">已自動更正：${[...new Set(fixes)].map(esc).join("、")}</span>`;
+  if(bad.length)h+=`<br><span class="bad">找不到這些元素名稱，請確認是否打錯字：${bad.map(b=>esc(b)+"（"+code(b)+"）").join("、")}</span>`;
   $("chk").innerHTML=h;
 }
 function openDlg(){$("ta").value=st.pool.join("、");check();$("dlg").classList.add("open")}
@@ -230,6 +246,5 @@ if(st.drawn.length)showCard(st.drawn.length-1,false);
 if(!st.pool.length)openDlg();
 }
 </script>
-<script>if("serviceWorker" in navigator&&location.protocol==="https:"){try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}}</script>
 </body>
 </html>
